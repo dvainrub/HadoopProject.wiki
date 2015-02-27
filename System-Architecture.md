@@ -1,24 +1,14 @@
-Lets take a look at the system architecture. Wich instances are we going to create and how is the whole process, first with a summary and then in detaills for every part of our system:
+Lets take a look at the system architecture. Wich MapReduce tasks are we going to use and how is the whole process, first with a summary and then in detaills for every part of our system:
 
 ## Summary
-1. Local Application uploads the file with the list of tweets to S3
-2. Local Application sends a message (queue) stating the location of the input file on S3.
-3. Local Application checks if a manager is active and if not, starts it
-4. Manager downloads list of tweets.
-5. Manager distributes tweets on the workers.
-6. Manager bootstraps nodes to process messages. (initializes the workers with a script to download the Stanford Jars, the worker's code and run it)
-7. Worker gets a message from an SQS queue.
-8. Worker performs a sentiment and entity analysis on the tweet.
-9. Worker puts a message in an SQS queue indicating the original tweet together with the output of the operation performed (sentiment/extracted entities).
-10. Manager reads all Workers' messages from SQS and creates one summary file.
-11. Manager uploads the summary file to S3.
-12. Manager posts an SQS message about the summary file.
-13. Local Application reads SQS message.
-14. Local Application downloads the summary file from S3.
-15. Local Application creates html output file.
-16. Local application send a terminate message to the manager if it received terminate as one of its arguments.
+1. Receive a [big input of tweet files](https://s3-us-west-1.amazonaws.com/dsp151/tweetCorpus.txt) (it's a 3.7GB file containing 1121914 tweets), each tweet represented in a Json string.
+2. Extract the data in order to get TweetKey (created_at and id fields) and TweetValue (user(name), text, favorited, and retweeted fields)
+3. For every tweet create a vector representation of the tweet. The vector should contain an entry for each word in the tweet excluding [stop words](http://www.ranks.nl/stopwords), where the value of the entry is the **tf-idf** value of the word.
+![](s3n://dsps151-ass2-elidor/tf-idf.PNG)
+4. Calculate the similarity between a tweet pair using Cosine Similarity = `A*B/||A||*||B||`
+5. Output a list where each item contains the information about the tweet followed by a list of top**N** similar tweets in descending order (from most similar to less) represented by their text together with the cosine similarity value. (N= argument)
 
-## Local Application
+## MapReduce1
 The application resides on a local machine. Once started, it reads the input file from the user, and:
 * Checks if a Manager node is active on the EC2 cloud. If it is not, the application will start the manager node.
 * Uploads the file to S3.
