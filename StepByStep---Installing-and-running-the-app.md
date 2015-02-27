@@ -40,3 +40,10 @@ Export a runnable jar with MapReduce1 as the launch configuration and save it in
    3. Run the program and when asked in the console, press the number 2 for uploading the jars
 
 ### Running the program with EMR
+To finally run your MapReduce app, follow these easy steps:
+
+1. Go to EMR4Main.java
+2. For each Step you can configure wich Jar to use and wich arguments to send with **HadoopJarStepConfig**
+3. Configure how many instances to run (example, if you choose 3, it will run 1 Master and 2 Slaves), instance type, hadoop version and your ECkey name with **JobFlowInstancesConfig**
+4. Run the program (with one argument indicating the amount **n** of top similar tweets for each tweet
+5. Check EMR for job completion and S3 for the results
