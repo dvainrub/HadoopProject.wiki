@@ -22,14 +22,35 @@ The input is a file containning tweets in a json format. The **TweetRecordReader
    * Emits to the next job a Map containning the word, the amount of tweets in which it appears and all the Tweets that contain it.
 
 ## MapReduce2
-The input is a file containning tweets in a json format. The **TweetRecordReader** class is in charge of parsing the tweets into previously defined values and keys containning only the information we need that will be later passsed to the first MapReduce job.
+We read the file written by the first job with the amount of tweets in the input and pass it to Map2 through the configuration.
 
-* **Main2** We use the _MAP_INPUT_RECORDS_ counter to get the total amount of tweets in the input and save them into the S3 location where the output of the first job will be saved
+* **Main2** We read the file written by the first job with the amount of tweets in the input and pass it to Map2 through the configuration.
 
-* **Map2** receives the mentioned TweetKey and Tweetvalue
-   * Filters the stop words in the tweet text
-   * For every unique word it emits the word and the Tweet that contains that word
+* **Map2** reads the output of the first job with the LineInputRecordReader
+   * Because some words are problematic we first check if the line received by the map isn't useless (like \n or "[", or slightly damaged: starts without "[" for example) and fix them if we can
+   * Parse the String received.
+   * Calculate IDF of the current word (is the same for every tweet) with the amount of total tweets in the file (passed by main2) and the amount of tweets that contain that word (passed from Reduce2)
+   * Iterate over all the tweets containning the word and calculate the TF value of the word in the current tweet (number of times the word appears in the tweet / amount of words in the tweet) and later calculate TDIDF (TF*IDF)
+   * Output the Tweet as the key and a Map as the value containning the word adn its TFIDF value
 
-* **Reduce2** receives a word and all the Tweets containning it
-   * Counts how many tweets contain the word (we will later use this information to calculate the IDF of the word)
-   * Emits to the next job a Map containning the word, the amount of tweets in which it appears and all the Tweets that contain it.
+* **Reduce2** receives a Tweet and all the words in the tweet with their TFIDF value
+   * We build the vector of the Tweet (A Map containning a pair <word, tfidf value> for every word in the Tweet
+   * Calculate the Norm of the vector by applying exp(2) to all the TFIDF values, summing them and applything swuare root
+   * The output will be the Tweet, it's norm and the vector
+
+## MapReduce3
+We read the file written by the first job with the amount of tweets in the input and pass it to Map2 through the configuration.
+
+* **Main3** We read the file written by the first job with the amount of tweets in the input and pass it to Map2 through the configuration.
+
+* **Map3** reads the output of the first job with the LineInputRecordReader
+   * Because some words are problematic we first check if the line received by the map isn't useless (like \n or "[", or slightly damaged: starts without "[" for example) and fix them if we can
+   * Parse the String received.
+   * Calculate IDF of the current word (is the same for every tweet) with the amount of total tweets in the file (passed by main2) and the amount of tweets that contain that word (passed from Reduce2)
+   * Iterate over all the tweets containning the word and calculate the TF value of the word in the current tweet (number of times the word appears in the tweet / amount of words in the tweet) and later calculate TDIDF (TF*IDF)
+   * Output the Tweet as the key and a Map as the value containning the word adn its TFIDF value
+
+* **Reduce3** receives a Tweet and all the words in the tweet with their TFIDF value
+   * We build the vector of the Tweet (A Map containning a pair <word, tfidf value> for every word in the Tweet
+   * Calculate the Norm of the vector by applying exp(2) to all the TFIDF values, summing them and applything swuare root
+   * The output will be the Tweet, it's norm and the vector
