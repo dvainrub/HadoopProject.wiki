@@ -35,15 +35,27 @@ Export a runnable jar with MapReduce1 as the launch configuration and save it in
 * To upload the jars to your S3 bucket for the project you can do it manually or with the helper class _AWSHelp.java_ in the Testing package that will do it for you.
 
 * If you use **AWSHelp**:
-   1. Define the name of the bucket for your project in the static field: **S3_PROJECT_BUCKET_NAME**
+   1. Define the name of the bucket for your project in the static field: **S3_PROJECT_BUCKET_NAME** located in the **staticVars** class
    2. Place every jar in the HadoopProject folder and the input file you want to upload (in this case it is 29Tweets.txt, in case you dont want to upload just delete this step in the function uploadJars)
    3. Run the program and when asked in the console, press the number 2 for uploading the jars
 
-### Running the program with EMR
+### Configuring your variables with **StaticVars** class
+In this class you'll be able to write your own variables according to your AWS account. For example:
+
+* EC2 instance key name
+* S3 input files, default bucket and log files
+
+### Running the program with the **LocalEMRInitiatior** class
 To finally run your MapReduce app, follow these easy steps:
 
-1. Go to EMR4Main.java
-2. For each Step you can configure wich Jar to use and wich arguments to send with **HadoopJarStepConfig**
-3. Configure how many instances to run (example, if you choose 3, it will run 1 Master and 2 Slaves), instance type, hadoop version and your ECkey name with **JobFlowInstancesConfig**
-4. Run the program (with one argument indicating the amount **n** of top similar tweets for each tweet
-5. Check EMR for job completion and S3 for the results
+1. Go to StaticVars.java
+   * Configure all your S3 input files location, EC2 instance key name, etc.
+   * Inside the **configHadoopJarSteps** method you can change the name of the Jar for every step (_.withJar()_)
+   * Inside the **configBootStrapActions** method you can change the Bootstrap configurations for the instances in case you are having memory problems or you want to play with these configurations.
+2. Go to LocalEMRInitiatior.java
+   * Decide wich input you want to use by changing the _inputSize_ value
+   * Decide how many slave instances to run (_.withInstanceCount()_) and their type (_.withSlaveInstanceType()_)
+   * Hadoop version and cluster location
+   * Job Name and Log Location
+3. Run the program (with one argument indicating the amount **n** of top similar tweets for each tweet
+4. Check EMR on the AWS console for job completion and S3 for the results
