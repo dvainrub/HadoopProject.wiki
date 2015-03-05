@@ -4,7 +4,10 @@ Lets take a look at the system architecture. Wich MapReduce tasks are we going t
 1. Receive a [big input of tweet files](https://s3-us-west-1.amazonaws.com/dsp151/tweetCorpus.txt) (it's a 3.7GB file containing 1121914 tweets), each tweet represented in a Json string. (Other possible inputs: [medium input](https://s3-us-west-1.amazonaws.com/dsp151/smallCorpus) (190050 tweets), [small input](https://s3-us-west-1.amazonaws.com/dsp151/TinnyCorpus.txt) (41148 tweet))
 2. Extract the data in order to get TweetKey (created_at and id fields) and TweetValue (user(name), text, favorited, and retweeted fields)
 3. For every tweet create a vector representation of the tweet. The vector should contain an entry for each word in the tweet excluding [stop words](http://www.ranks.nl/stopwords), where the value of the entry is the **tf-idf** value of the word.
-![tf-idf image](s3n://dsps151-ass2-elidor/tf-idf.PNG)
+
+    * `TF(word, tweet) = number of times 'word' appears in 'tweet' / total number of words in 'tweet'`
+    * `IDF(word) = log(total number of tweets/amount of tweets that contain 'word')`
+    * `TFIDF = TF * IDF`
 4. Calculate the similarity between a tweet pair using Cosine Similarity = `A*B/||A||*||B||`
 5. Output a list where each item contains the information about the tweet followed by a list of top**N** similar tweets in descending order (from most similar to less) represented by their text together with the cosine similarity value. (N= argument)
 
