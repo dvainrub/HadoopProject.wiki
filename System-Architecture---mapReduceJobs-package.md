@@ -39,18 +39,12 @@ We read the file written by the first job with the amount of tweets in the input
    * The output will be the Tweet, it's norm and the vector
 
 ## MapReduce3
-We read the file written by the first job with the amount of tweets in the input and pass it to Map2 through the configuration.
+For the cosine similarity we need to multiply the vectors of every two tweets. But if two tweets doesn't even have one word in common, there's no need to multiply them because the similarity would be zero. Therefore for every word we will group all the tweets that contain that word. This is similar to group all the tweets that have at least one word in common so their vector multiplication won't be zero. This Job is similar to the first one. The difference is that now for every word in the tweet we have its TFIDF. 
 
-* **Main3** We read the file written by the first job with the amount of tweets in the input and pass it to Map2 through the configuration.
+* **Map3** receives a Tweet, its Norm and its vector.
+   * Parse the received String
+   * Filters the stop words in the tweet text
+   * For every unique word it emits the word as key and a TweetList: <Tweet, Norm, Vector> as the value
 
-* **Map3** reads the output of the first job with the LineInputRecordReader
-   * Because some words are problematic we first check if the line received by the map isn't useless (like \n or "[", or slightly damaged: starts without "[" for example) and fix them if we can
-   * Parse the String received.
-   * Calculate IDF of the current word (is the same for every tweet) with the amount of total tweets in the file (passed by main2) and the amount of tweets that contain that word (passed from Reduce2)
-   * Iterate over all the tweets containning the word and calculate the TF value of the word in the current tweet (number of times the word appears in the tweet / amount of words in the tweet) and later calculate TDIDF (TF*IDF)
-   * Output the Tweet as the key and a Map as the value containning the word adn its TFIDF value
-
-* **Reduce3** receives a Tweet and all the words in the tweet with their TFIDF value
-   * We build the vector of the Tweet (A Map containning a pair <word, tfidf value> for every word in the Tweet
-   * Calculate the Norm of the vector by applying exp(2) to all the TFIDF values, summing them and applything swuare root
-   * The output will be the Tweet, it's norm and the vector
+* **Reduce1** receives a word and all the Tweets containning it (plus the Norm and Vector of each one)
+   * Emits to the next job a Map containning the word, and every TweetList.
