@@ -48,3 +48,14 @@ For the cosine similarity we need to multiply the vectors of every two tweets. B
 
 * **Reduce1** receives a word and all the Tweets containning it (plus the Norm and Vector of each one)
    * Emits to the next job a Map containning the word, and every TweetList.
+
+## MapReduce4
+Finally the last job! The hardest and longest task is done here: calculate the cosine similarity between every two vectors and for every tweet print it's top n similar tweets
+
+* **Map4** we receive a word and then a TweetList for every tweet that contains that word
+   * The first step is to parse the input and build a data structure (composed of several MapWritables) that contains all the information from the input for easy access. The data structure will be a Map with an entry for every TweetList. Every TweetList will be represented as a Map with the word, the norm and the vector of the tweet. The Vector will also be represented as a Map, in every pair position 2i will be a word and in the next position 2i+1 its TFIDF
+   * For every tweet (call it TweetA) we calculate it's cosine similarity with every other tweet (call it TweetB) in the Map
+   * Every time a cosine similarity is calculated, we output TweetA as the key and <TweetB, cosine similarity> as the value
+
+* **Reduce4** receives a Tweet and all it's similar tweets with their cosine similarity
+   * Outputs the Tweet and its top N similar tweets (from the tweet with the highest cosine similarity to the least)
