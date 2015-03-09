@@ -5,3 +5,8 @@ Common bugs found and how to fix them:
    * _Solution:_ 
       1. Project -> Properties -> Uncheck "Use compliance from execution environment 'JavaSE-1.8'" -> Selec compiler compliance level: **1.7**
       2. Rebuild the project and remake the jars
+
+
+## Things to improve
+
+* The application terminates in the forth job when giving a big input, probably due to memory problems
