@@ -10,3 +10,4 @@ Common bugs found and how to fix them:
 ## Things to improve
 
 * The application terminates in the forth job when giving a big input, probably due to memory problems
+* In the forth Job, Map4, instead of saving all the similar tweets for every tweet, save only the **topN** tweets (I think this will fix the issue above ^^)
